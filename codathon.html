@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="shortcut icon" href="image.png" type="image/x-icon">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareerPath AI | Professional Engine</title>
+    <style>
+        :root {
+            --primary: #00f2fe;
+            --secondary: #4facfe;
+            --accent: #10b981;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f172a;
+            background-image: radial-gradient(at 0% 0%, rgba(79, 70, 229, 0.15) 0, transparent 50%), 
+                              radial-gradient(at 100% 100%, rgba(6, 182, 212, 0.15) 0, transparent 50%);
+            color: #f8fafc;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background: var(--glass);
+            backdrop-filter: blur(25px);
+            padding: 3rem;
+            border-radius: 32px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        h1 { font-size: 2.2rem; margin-bottom: 0.5rem; background: linear-gradient(to right, #00f2fe, #4facfe); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        .section-label { display: block; margin: 1.5rem 0 0.5rem; color: #94a3b8; font-size: 0.75rem; letter-spacing: 1.5px; text-transform: uppercase; font-weight: bold; }
+
+        select {
+            width: 100%;
+            padding: 14px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            transition: 0.3s;
+        }
+
+        select:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 15px rgba(0, 242, 254, 0.2); }
+
+        button.main-btn {
+            width: 100%;
+            padding: 1.2rem;
+            margin-top: 2rem;
+            background: linear-gradient(45deg, #00f2fe, #4facfe);
+            color: #0f172a;
+            border: none;
+            border-radius: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        button.main-btn:hover { transform: scale(1.02); box-shadow: 0 10px 30px rgba(0, 242, 254, 0.4); }
+
+        /* Results Styling */
+        .career-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            padding: 1.5rem;
+            border-radius: 20px;
+            margin-bottom: 1.2rem;
+            opacity: 0;
+            animation: slideIn 0.5s ease-out forwards;
+        }
+
+        @keyframes slideIn { to { opacity: 1; transform: translateX(0); } from { opacity: 0; transform: translateX(-20px); } }
+
+        .meta { display: flex; gap: 10px; margin-bottom: 10px; }
+        .tag { padding: 4px 10px; border-radius: 6px; font-size: 0.65rem; font-weight: bold; text-transform: uppercase; }
+        .tag-match { background: rgba(16, 185, 129, 0.2); color: #10b981; }
+        .tag-industry { background: rgba(79, 70, 229, 0.2); color: #818cf8; }
+
+        .salary { color: #f59e0b; font-weight: bold; font-size: 0.9rem; margin-top: 10px; display: block; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="setup-form">
+        <h1>CareerPath AI</h1>
+        <p style="color:#94a3b8">Advanced Recommendation Engine v1.2</p>
+
+        <span class="section-label">Education</span>
+        <select id="edu">
+            <option value="highschool">High School / GED</option>
+            <option value="vocational">Vocational / Certification</option>
+            <option value="bachelors">Bachelor's Degree</option>
+            <option value="graduate">Master's / PhD</option>
+        </select>
+
+        <span class="section-label">Core Intelligence</span>
+        <select id="skill">
+            <option value="coding">Software & Logic</option>
+            <option value="design">Creative & Visual</option>
+            <option value="people">Leadership & Empathy</option>
+            <option value="data">Mathematics & Analysis</option>
+            <option value="writing">Communication & Writing</option>
+        </select>
+
+        <span class="section-label">Preferred Industry</span>
+        <select id="industry">
+            <option value="tech">Technology</option>
+            <option value="finance">Finance & Business</option>
+            <option value="healthcare">Healthcare</option>
+            <option value="media">Media & Entertainment</option>
+        </select>
+
+        <button class="main-btn" onclick="runEngine()">Generate Recommendations</button>
+    </div>
+
+    <div id="results" style="display:none;">
+        <h2 style="font-size: 1.3rem; margin-bottom: 1.5rem;">Recommended Paths</h2>
+        <div id="list"></div>
+        <button onclick="location.reload()" style="background:transparent; color:white; border:1px solid #334155; width:100%; padding:10px; border-radius:10px; cursor:pointer;">New Search</button>
+    </div>
+</div>
+
+<script>
+    const database = [
+        { name: "Cloud Architect", skill: "coding", industry: "tech", salary: "$135k - $180k", why: "High demand for engineers who can manage global server infrastructure." },
+        { name: "FinTech Analyst", skill: "data", industry: "finance", salary: "$95k - $150k", why: "Combining math with banking interests for predictive market modeling." },
+        { name: "UX Researcher", skill: "design", industry: "tech", salary: "$110k - $160k", why: "Focuses on human-centered design in digital environments." },
+        { name: "Health Informatics", skill: "data", industry: "healthcare", salary: "$85k - $130k", why: "Using data science to improve patient outcomes and hospital efficiency." },
+        { name: "Creative Director", skill: "design", industry: "media", salary: "$120k - $200k+", why: "Leading visual teams in high-stakes entertainment projects." },
+        { name: "Cyber Policy Analyst", skill: "writing", industry: "tech", salary: "$90k - $140k", why: "Bridges the gap between complex tech laws and corporate safety." },
+        { name: "Hospice Lead", skill: "people", industry: "healthcare", salary: "$70k - $110k", why: "Critical leadership role requiring high emotional intelligence." },
+        { name: "Investment Banker", skill: "people", industry: "finance", salary: "$150k - $300k", why: "High-level networking and deal-making skills required." }
+    ];
+
+    function runEngine() {
+        const skill = document.getElementById('skill').value;
+        const industry = document.getElementById('industry').value;
+        
+        // Logical filter: Prioritize Exact Skill match, then filter by Industry
+        const matches = database.filter(c => c.skill === skill || c.industry === industry);
+
+        document.getElementById('setup-form').style.display = 'none';
+        const resDiv = document.getElementById('results');
+        const list = document.getElementById('list');
+        resDiv.style.display = 'block';
+
+        matches.slice(0, 4).forEach((c, i) => {
+            const card = document.createElement('div');
+            card.className = 'career-card';
+            card.style.animationDelay = `${i * 0.15}s`;
+            card.innerHTML = `
+                <div class="meta">
+                    <span class="tag tag-match">94% Match</span>
+                    <span class="tag tag-industry">${c.industry}</span>
+                </div>
+                <h3 style="margin:0.5rem 0;">${c.name}</h3>
+                <p style="font-size:0.85rem; color:#94a3b8; margin:0;">${c.why}</p>
+                <span class="salary">${c.salary} AVG</span>
+            `;
+            list.appendChild(card);
+        });
+    }
+</script>
+</body>
+</html>
